@@ -5,6 +5,13 @@
     box-sizing: border-box;
 }
 
+body{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
 ul{
     list-style: none;
 }
@@ -12,6 +19,7 @@ ul{
 img{
     display: block;
     max-width: 100%;
+    width: 700px;
 }
 
 .wrapper{
@@ -22,8 +30,23 @@ img{
     display: flex;
 }
 
+.slide:hover{
+    will-change: transform;
+}
+
 .slide li{
     flex-shrink: 0;
     max-width: 800px;
     margin: 0 20px;
+    opacity: .8;
+    border-radius: 40px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .4);
+    transform: scale(.8);
+    transition: .4s;
+}
+
+.slide li.active {
+    opacity: 1;
+    transform: scale(1);
 }
