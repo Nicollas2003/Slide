@@ -15,6 +15,10 @@ export default class Slide {
     this.slide.style.transform = `translate3d(${distX}px, 0, 0)`;
   }
 
+  transition(active) {
+    this.slide.style.transition = active ? "transform .3s" : "";
+  }
+
   updatePosition(clientX) {
     this.dist.movement = (this.dist.startX - clientX) * 1.6;
     return this.dist.finalPosition - this.dist.movement;
@@ -31,6 +35,7 @@ export default class Slide {
       moveType = "touchmove";
     }
     this.wrapper.addEventListener(moveType, this.onMove);
+    this.transition(false);
   }
 
   onMove(e) {
@@ -44,6 +49,18 @@ export default class Slide {
     const moveType = e.type === "mouseup" ? "mousemove" : "touchmove";
     this.wrapper.removeEventListener(moveType, this.onMove);
     this.dist.finalPosition = this.dist.movePosition;
+    this.changeSlideOnEnd();
+    this.transition(true);
+  }
+
+  changeSlideOnEnd() {
+    if (this.dist.movement > 120 && this.index.next !== undefined) {
+      this.activeNextSlide();
+    } else if (this.dist.movement < -120 && this.index.prev !== undefined) {
+      this.activePrevSlide();
+    } else {
+      this.changeSlide(this.index.active);
+    }
   }
 
   addSlideEvents() {
@@ -61,7 +78,7 @@ export default class Slide {
 
   // Slides config
   slidePosition(slide) {
-    const margin = (this.wrapper.offsetWidth - slide.offWidth) / 2;
+    const margin = (this.wrapper.offsetWidth - slide.offsetWidth) / 2;
     return -(slide.offsetLeft - margin);
   }
 
@@ -72,26 +89,40 @@ export default class Slide {
     });
   }
 
-  slideIndexNav(index){
-    const last = this.slideArray.length - 1
+  slideIndexNav(index) {
+    const last = this.slideArray.length - 1;
     this.index = {
-      prev: index ? index - 1 : undefined,
+      prev: index > 0 ? index - 1 : undefined,
       active: index,
-      next: index === last ? undefined : index + 1
-    }
+      next: index === last ? undefined : index + 1,
+    };
   }
 
   changeSlide(index) {
-    const activeSlide = this.slideArray[index]
+    const activeSlide = this.slideArray[index];
     this.moveSlide(activeSlide.position);
-    this.slideIndexNav(index)
-    this.dist.finalPosition = activeSlide.position
+    this.slideIndexNav(index);
+    this.dist.finalPosition = activeSlide.position;
+  }
+
+  activePrevSlide() {
+    if (this.index.prev !== undefined) {
+      this.changeSlide(this.index.prev);
+    }
+  }
+
+  activeNextSlide() {
+    if (this.index.next !== undefined) {
+      this.changeSlide(this.index.next);
+    }
   }
 
   init() {
     this.bindEvents();
+    this.transition(true);
     this.addSlideEvents();
     this.slidesConfig();
+    this.changeSlide(0);
     return this;
   }
 }
