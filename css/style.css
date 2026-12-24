@@ -10,8 +10,8 @@ body{
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    gap: 10em;
     min-height: 100vh;
+    background-color: rgb(119, 119, 119);
 }
 
 ul{
@@ -51,4 +51,39 @@ img{
 .slide li.active {
     opacity: 1;
     transform: scale(1);
+}
+
+.arrow-nav{
+    display: flex;
+    gap: 30em;
+}
+
+button{
+    color: rgb(255, 255, 255);
+    font-size: 3.5em;
+    border: 1px solid transparent;
+    background-color: transparent;
+    cursor: pointer;
+}
+
+[data-control="slide"]{
+    display: flex;
+    justify-content: center;
+    gap: 1em;
+    padding: 5em 0em 3em 0em
+}
+
+[data-control="slide"] li a{
+    display: block;
+    width: 12px;
+    height: 12px;
+    background-color: rgb(173, 173, 173);
+    border-radius: 50%;
+    overflow: hidden;
+    text-indent: -999px;
+    transition: .3s ease;
+}
+
+[data-control="slide"] li.active a, [data-control="slide"] li a:hover{
+    background-color: white;
 }

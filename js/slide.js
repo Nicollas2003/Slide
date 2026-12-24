@@ -11,6 +11,7 @@ export default class Slide {
       movePosition: 0,
     };
     this.activeClass = "active";
+    this.changeEvent = new Event("changeEvent")
   }
 
   moveSlide(distX) {
@@ -101,6 +102,7 @@ export default class Slide {
     this.slideIndexNav(index);
     this.dist.finalPosition = activeSlide.position;
     this.changeActiveClass();
+    this.wrapper.dispatchEvent(this.changeEvent)
   }
 
   changeActiveClass() {
@@ -137,7 +139,7 @@ export default class Slide {
     this.onStart = this.onStart.bind(this);
     this.onMove = this.onMove.bind(this);
     this.onEnd = this.onEnd.bind(this);
-    this.onResize = debounce(this.onResize.bind(this), 200);
+    this.onResize = debounce(this.onResize.bind(this), 0);
     this.activePrevSlide = this.activePrevSlide.bind(this);
     this.activeNextSlide = this.activeNextSlide.bind(this);
   }
@@ -154,6 +156,11 @@ export default class Slide {
 }
 
 export class slideNav extends Slide {
+  constructor(slide, wrapper){
+    super(slide, wrapper)
+    this.bindControlEvents()
+  }
+
   addArrow(prev, next) {
     this.prevElement = document.querySelector(prev);
     this.nextElement = document.querySelector(next);
@@ -163,5 +170,41 @@ export class slideNav extends Slide {
   addArrowEvent() {
     this.prevElement.addEventListener("click", this.activePrevSlide);
     this.nextElement.addEventListener("click", this.activeNextSlide);
+  }
+
+  createControl(){
+    const control = document.createElement("ul")
+    control.dataset.control = "slide"
+
+    this.slideArray.forEach((item, index)=> {
+      control.innerHTML += `<li><a href='#slide${index + 1}'>${index}</a></li>`
+    })
+    this.wrapper.appendChild(control)
+    return control
+  }
+
+  eventControl(item, index){
+    item.addEventListener("click", (e => {
+      e.preventDefault()
+      this.changeSlide(index)
+    }))
+    this.wrapper.addEventListener("changeEvent", this.activeControl)
+  }
+
+  activeControl(){
+    this.controlArray.forEach(item => item.classList.remove(this.activeClass))
+    this.controlArray[this.index.active].classList.add(this.activeClass)
+  }
+
+  addControl(){
+    this.control = this.createControl()
+    this.controlArray = [...this.control.children]
+    this.activeControl()
+    this.controlArray.forEach(this.eventControl)
+  }
+
+  bindControlEvents(){
+    this.eventControl = this.eventControl.bind(this)
+    this.activeControl = this.activeControl.bind(this)
   }
 }
